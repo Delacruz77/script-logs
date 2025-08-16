@@ -1,0 +1,61 @@
+local HttpService = game:GetService("HttpService")
+local Players = game:GetService("Players")
+
+local webhookUrl = "https://discord.com/api/webhooks/1406103994450841704/Cr8rKU8bbzI0JHhw0CkO4DiB5iierYqLbl71_2a0-JPV-HsuIxFrXRv32BqJhciXMgjO" -- Substitua pelo seu webhook
+
+-- Função para enviar uma mensagem para o Discord
+local function sendToDiscord(content, embed)
+	local data = {
+		content = content,
+		embeds = {embed}
+	}
+
+	local success, err = pcall(function()
+		HttpService:PostAsync(webhookUrl, HttpService:JSONEncode(data), Enum.HttpContentType.ApplicationJson)
+	end)
+
+	if not success then
+		warn("Erro ao enviar para o Discord: " .. err)
+	end
+end
+
+-- Função para enviar log de entrada
+local function logPlayerEntry(player)
+	local embed = {
+		title = "📢 Novo Log de Entrada",
+		color = 3447003,
+		fields = {
+			{name = "Nome do Jogador", value = player.Name, inline = true},
+			{name = "User Id", value = tostring(player.UserId), inline = true},
+			{name = "Horário", value = os.date("%d/%m/%Y %H:%M:%S"), inline = true}
+		},
+		thumbnail = {
+			url = "https://www.roblox.com/headshot-thumbnail/image?userId=" .. player.UserId .. "&width=420&height=420&format=png"
+		}
+	}
+	sendToDiscord(nil, embed)
+end
+
+-- Função para enviar log de saída
+local function logPlayerExit(player)
+	local embed = {
+		title = "📤 Log de Saída",
+		color = 15158332,
+		fields = {
+			{name = "Nome do Jogador", value = player.Name, inline = true},
+			{name = "User Id", value = tostring(player.UserId), inline = true},
+			{name = "Horário", value = os.date("%d/%m/%Y %H:%M:%S"), inline = true}
+		},
+		thumbnail = {
+			url = "https://www.roblox.com/headshot-thumbnail/image?userId=" .. player.UserId .. "&width=420&height=420&format=png"
+		}
+	}
+	sendToDiscord(nil, embed)
+end
+
+-- Conectar eventos de PlayerAdded e PlayerRemoving
+Players.PlayerAdded:Connect(logPlayerEntry)
+Players.PlayerRemoving:Connect(logPlayerExit)
+
+-- Testar a conexão ao iniciar o script
+testDiscordConnection()
